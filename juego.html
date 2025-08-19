@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Anti-Cyberbullying Extendida</title>
+<style>
+body { font-family: Arial, sans-serif; background:#0f172a; color:#fff; margin:0; padding:20px; }
+h1 { text-align:center; color:#22d3ee; }
+.card { max-width:700px; margin:20px auto; background:#111827; padding:20px; border-radius:10px; }
+.situation { font-size:18px; margin-bottom:20px; }
+button { display:block; width:100%; margin:8px 0; padding:12px; border:none; border-radius:8px; background:#1e293b; color:#fff; font-size:16px; cursor:pointer; }
+button:hover { background:#22d3ee; color:#021a1e; }
+.feedback { margin-top:15px; padding:10px; border-radius:8px; display:none; }
+.good { background:#065f46; }
+.bad { background:#7f1d1d; }
+#score { text-align:right; font-weight:bold; margin-bottom:10px; }
+.level { text-align:center; margin-bottom:10px; font-size:16px; color:#34d399; }
+</style>
+</head>
+<body>
+
+<h1>🎮 Misión Anti-Cyberbullying</h1>
+<div class="card">
+  <div id="score">Puntaje: 0</div>
+  <div id="level" class="level">Nivel 1</div>
+  <div id="game">
+    <div id="situation" class="situation"></div>
+    <div id="choices"></div>
+    <div id="feedback" class="feedback"></div>
+  </div>
+</div>
+
+<script>
+const levels = [
+  {name:"Nivel 1: Detectar Cyberbullying"},
+  {name:"Nivel 2: Mensajes Positivos"},
+  {name:"Nivel 3: Estrategias Correctas"}
+];
+
+const questions = [
+  // Nivel 1
+  {
+    text:"Un compañero sube un meme insultando a otro y lo mandan al grupo de WhatsApp.",
+    choices:["Es solo una broma","Es cyberbullying","No pasa nada"],
+    answer:1,
+    explain:"Ridiculizar a alguien en redes es cyberbullying.",
+    level:1
+  },
+  {
+    text:"Dos amigos discuten porque querían el mismo personaje en un videojuego.",
+    choices:["Conflicto","Cyberbullying","Respeto"],
+    answer:0,
+    explain:"Esto es un conflicto puntual, no cyberbullying.",
+    level:1
+  },
+  // Nivel 2
+  {
+    text:"Felicitás a un amigo por su dibujo y lo compartís con un mensaje positivo.",
+    choices:["Cyberbullying","Uso responsable","Conflicto"],
+    answer:1,
+    explain:"Compartir mensajes de apoyo es un buen uso de internet.",
+    level:2
+  },
+  {
+    text:"Un compañero se siente triste porque otros se ríen de su foto.",
+    choices:["Ignorar","Transformar el mensaje en apoyo","Reírse también"],
+    answer:1,
+    explain:"Ayudar a transformar el mensaje negativo en positivo fomenta el respeto.",
+    level:2
+  },
+  // Nivel 3
+  {
+    text:"Alguien recibe insultos anónimos por chat y no sabe qué hacer.",
+    choices:["Ignorar y callar","Contar a un adulto y bloquear","Reírse de sí mismo"],
+    answer:1,
+    explain:"Lo mejor es bloquear y avisar a un adulto.",
+    level:3
+  },
+  {
+    text:"Un amigo es excluido de un grupo online.",
+    choices:["No hacer nada","Invitarlo y apoyarlo","Burlarse también"],
+    answer:1,
+    explain:"Es importante incluirlo y mostrar solidaridad.",
+    level:3
+  }
+];
+
+let current = 0;
+let score = 0;
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById("situation").innerText = q.text;
+  const choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+  q.choices.forEach((c,i)=>{
+    const btn = document.createElement("button");
+    btn.innerText = c;
+    btn.onclick = ()=>checkAnswer(i);
+    choicesDiv.appendChild(btn);
+  });
+  document.getElementById("feedback").style.display="none";
+  // mostrar nivel
+  document.getElementById("level").innerText = levels[q.level-1].name;
+}
+
+function checkAnswer(i){
+  const q = questions[current];
+  const feedback = document.getElementById("feedback");
+  feedback.style.display="block";
+  if(i===q.answer){
+    feedback.className="feedback good";
+    feedback.innerText="✅ ¡Correcto! " + q.explain;
+    score += 10;
+  } else {
+    feedback.className="feedback bad";
+    feedback.innerText="❌ Incorrecto. " + q.explain;
+    score -= 2;
+    if(score<0) score=0;
+  }
+  document.getElementById("score").innerText = "Puntaje: "+score;
+  setTimeout(()=>{
+    current++;
+    if(current<questions.length){ showQuestion(); }
+    else{
+      document.getElementById("game").innerHTML = 
+        "<h2>🎉 ¡Misión cumplida!</h2>"+
+        "<p>Puntaje final: "+score+"</p>"+
+        "<p>Detuviste el virus del cyberbullying con respeto y empatía.</p>"+
+        "<button onclick='restartGame()'>Jugar otra vez</button>";
+    }
+  },2000);
+}
+
+function restartGame(){
+  current = 0;
+  score = 0;
+  document.getElementById("score").innerText = "Puntaje: 0";
+  showQuestion();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
